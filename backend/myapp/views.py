@@ -4,10 +4,12 @@ from rest_framework.response import Response
 from rest_framework import status
 from .models import Employee
 from .serializers import EmployeeSerializer
+from rest_framework.permissions import IsAuthenticated
 # Create your views here.
 
 
 class EmployeeListCreateView(APIView):
+    permission_classes=[IsAuthenticated]
     def get(self,request):
         employee=Employee.objects.all()
         serializer=EmployeeSerializer(employee, many=True)
@@ -17,9 +19,10 @@ class EmployeeListCreateView(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data,status=status.HTTP_201_CREATED)
-        return Response(serializer.error,status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
         
 class EmployeeDetailView(APIView):
+    permission_classes=[IsAuthenticated]
     def getemployee(self,pk):
         try:
             return Employee.objects.get(pk=pk)
@@ -41,7 +44,7 @@ class EmployeeDetailView(APIView):
         if serializer.is_valid():
             serializer.save()
             return Response(serializer.data,status=status.HTTP_201_CREATED)
-        return Response(serializer.error,status=status.HTTP_400_BAD_REQUEST)
+        return Response(serializer.errors,status=status.HTTP_400_BAD_REQUEST)
 
     def delete(self,request,pk):
         employee=self.getemployee(pk)
